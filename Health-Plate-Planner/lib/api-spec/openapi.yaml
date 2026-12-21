@@ -1,0 +1,161 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: scan
+    description: Plate scan and AI diet planning
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /scan-plate:
+    post:
+      operationId: scanPlate
+      tags: [scan]
+      summary: Scan plate and get meal suggestions
+      description: Accepts a plate image (base64) and user personal + corporate profile, returns AI-generated meal suggestions per compartment.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanPlateRequest"
+      responses:
+        "200":
+          description: Meal suggestions per compartment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ScanPlateRequest:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+          description: Base64-encoded image of the plate
+        age:
+          type: number
+        height:
+          type: number
+          description: Height in cm
+        weight:
+          type: number
+          description: Weight in kg
+        gender:
+          type: string
+          enum: [male, female, other]
+        occupation:
+          type: string
+        workHours:
+          type: number
+        stressCount:
+          type: number
+        dietPreference:
+          type: string
+          enum: [vegetarian, non-vegetarian, vegan, flexible]
+      required:
+        - imageBase64
+        - age
+        - height
+        - weight
+        - gender
+        - occupation
+        - workHours
+        - stressCount
+        - dietPreference
+    MealOption:
+      type: object
+      properties:
+        compartment:
+          type: string
+          description: Compartment label e.g. Breakfast, Lunch, Snack, Dinner
+        suggestion:
+          type: string
+          description: Name of the recommended Indian dish
+        reason:
+          type: string
+          description: Why this dish fits the user's profile
+        nutrients:
+          type: string
+          description: Approximate nutrient summary
+        prepIdea:
+          type: string
+          description: Quick preparation tip
+      required:
+        - compartment
+        - suggestion
+        - reason
+        - nutrients
+        - prepIdea
+    ScanResult:
+      type: object
+      properties:
+        plateAnalysis:
+          type: string
+          description: AI description of what was seen in the plate image
+        meals:
+          type: array
+          items:
+            $ref: "#/components/schemas/MealOption"
+        dailyTarget:
+          type: string
+          description: Personalised calorie and macro target summary
+        balanceRating:
+          type: string
+          enum: [balanced, moderate, unbalanced]
+          description: Overall balance assessment of the meal relative to the user's targets
+        balanceSummary:
+          type: string
+          description: One-sentence explanation of the balance rating
+      required:
+        - plateAnalysis
+        - meals
+        - dailyTarget
+        - balanceRating
+        - balanceSummary
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

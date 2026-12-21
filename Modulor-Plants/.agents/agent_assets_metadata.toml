@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "a_EMXUUHYx_YxqTl10nI3"
+uri = "file://artifacts/modulor-plants/public/audio/bg_music.mp3"
+type = "audio"
+title = "botanical ambient background music"

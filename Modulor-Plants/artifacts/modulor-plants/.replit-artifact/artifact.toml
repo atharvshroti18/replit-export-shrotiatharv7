@@ -1,0 +1,27 @@
+kind = "video"
+previewPath = "/modulor-plants/"
+title = "Modulor Plants"
+version = "1.0.0"
+id = "artifacts/modulor-plants"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/modulor-plants/" ]
+localPort = 24622
+
+[services.development]
+run = "pnpm --filter @workspace/modulor-plants run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/modulor-plants", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/modulor-plants/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24622"
+BASE_PATH = "/modulor-plants/"
